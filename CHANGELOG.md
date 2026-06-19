@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
 
+### Removed
+- **Breaking**: Remove parameter value's property `DataType` from the public API, this property is only intended for internal purposes.
+
 ## 11.1.0 - 2026-10-23
 
 ## 11.0.0 - 2026-10-23

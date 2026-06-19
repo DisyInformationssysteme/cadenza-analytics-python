@@ -82,17 +82,6 @@ class ParameterValue(DataObject):
         return self._print_name
 
     @property
-    def data_type(self) -> DataType:
-        """Get the data type of the parameter.
-
-        Returns
-        -------
-        DataType
-            The data type of the parameter.
-        """
-        return self._data_type
-
-    @property
     def value(self) -> Optional[ParameterValueType]:
         """Get the typed value of the parameter.
 
