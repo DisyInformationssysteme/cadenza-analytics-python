@@ -69,7 +69,7 @@ This will locally write the documentation to `docs/html/`.
 
 ### Tests
 
-Install the project in your Python environment with `python -m pip install -e .`,
+Install the project and pytest in your Python environment with `python -m pip install -e . "pytest>=9.1.1,<10"`,
 then run `python -m pytest` from the repository root. No Cadenza instance or
 running service is required.
 
