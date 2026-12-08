@@ -7,8 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 - Standalone integration scenarios for extension discovery, request parsing, parameters, enrichment, and responses.
 
+### Changed
+- Dependencies are now specified as version ranges (from the given minimum up to the next major version) instead of exact versions, so that `cadenzaanalytics` can be installed alongside other packages more easily and security fixes of dependencies can be picked up without a new `cadenzaanalytics` release
+- Raised the minimum `pandas` version to 2.2.3, since older `pandas` versions are incompatible with `numpy` 2.x and caused import errors
+
 ### Removed
-- **Breaking**: Remove parameter value's property `DataType` from the public API, this property is only intended for internal purposes.
+- **Breaking**: Remove parameter value's property `data_type` from the public API, this property is only intended for internal purposes.
+- `pytest` is no longer a runtime dependency of `cadenzaanalytics`
 
 ### Fixed
 - Accept explicit null values for optional enum metadata while rejecting null values for required metadata fields.
