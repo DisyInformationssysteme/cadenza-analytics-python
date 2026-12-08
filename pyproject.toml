@@ -4,14 +4,8 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 package-mode = true
-name = "cadenzaanalytics"
-authors = [
-    "Disy Informationssysteme GmbH <cadenza-analytics@disy.net>",
-]
 version="11.2.0a0.dev0"
-description = "Official Python Package for creation of disy Cadenza analytics extensions"
 readme = "README.md"
-license = "Apache-2.0"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Natural Language :: English",
@@ -38,6 +32,13 @@ pytest = "^9.1.1"
 
 [project]
 name = "cadenzaanalytics"
+description = "Official Python Package for creation of disy Cadenza analytics extensions"
+authors = [
+    { name = "Disy Informationssysteme GmbH", email = "cadenza-analytics@disy.net" },
+]
+license = "Apache-2.0"
+license-files = ["LICENSE.md"]
+dynamic = ["version", "readme", "classifiers", "dependencies", "requires-python"]
 
 [project.urls]
 Repository = "https://github.com/DisyInformationssysteme/cadenza-analytics-python"
