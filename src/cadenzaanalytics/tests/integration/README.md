@@ -12,7 +12,7 @@ From the repository root, using Python 3.12 or another supported Python version:
 ```console
 python -m venv .venv-tests
 source .venv-tests/bin/activate
-python -m pip install -e .
+python -m pip install -e . "pytest>=9.1.1,<10"
 python -m pytest
 ```
 
