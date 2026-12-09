@@ -8,7 +8,11 @@ from cadenzaanalytics.response.extension_response import ExtensionResponse
 
 
 class ErrorResponse(ExtensionResponse):
-    """A response representing an error from an analytics extension."""
+    """A response representing an error from an analytics extension.
+
+    Return this object from the analytics function; it is not an exception
+    and must not be raised or caught with ``except``.
+    """
 
     def __init__(self, message: str, status: int = 400) -> None:
         """Initialize an ErrorResponse.
