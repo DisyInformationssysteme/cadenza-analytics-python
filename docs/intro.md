@@ -638,7 +638,10 @@ def url_function(request: ca.AnalyticsRequest):
 
 ### Error Response
 
-To abort execution and return an error message to Cadenza:
+To stop processing and send an error message to Cadenza, return an `ErrorResponse` from the analytics function.
+`ErrorResponse` is a response object, not an exception: do not raise it or catch it with `except`.
+The service sends the message as JSON with the specified HTTP status code (400 by default). The provided text is user-facing 
+and should be helpful for the user, ideally explaining what to change in parametrization or data selection.
 
 ```python
 def my_function(request: ca.AnalyticsRequest):
