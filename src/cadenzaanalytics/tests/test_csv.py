@@ -177,6 +177,28 @@ class TestCadenzaCsvParser:
         assert result["ts"].tolist() == [pd.Timestamp(e) for e in expected]
         assert "Could not parse" not in caplog.text
 
+    @pytest.mark.parametrize("values, expected", [
+        pytest.param(
+            ["2026-01-06T07:30:00Z", "2026-01-06T08:30:00+01:00", "2026-01-06T02:00:00-05:30"],
+            ["2026-01-06T07:30:00Z", "2026-01-06T07:30:00Z", "2026-01-06T07:30:00Z"],
+            id="zulu-and-offsets-mixed"),
+        pytest.param(
+            ["2026-01-06T02:00:00-05:30", "2026-01-06T07:30:00Z"],
+            ["2026-01-06T07:30:00Z", "2026-01-06T07:30:00Z"],
+            id="negative-half-hour-offset-first"),
+        pytest.param(
+            ["2026-01-06T08:30:00", "2026-01-06T08:30:11.562"],
+            ["2026-01-06T08:30:00Z", "2026-01-06T08:30:11.562Z"],
+            id="without-timezone-treated-as-utc"),
+    ])
+    def test_datetime_parsing_timezone_notations(self, values, expected, caplog):
+        """Different timezone notations, also mixed in one column, must all be parsed and normalized to UTC."""
+        csv = '"ts"\r\n' + "\r\n".join(f'"{v}"' for v in values)
+        with caplog.at_level("WARNING", logger="cadenzaanalytics"):
+            result = from_cadenza_csv(csv, datetime_columns=["ts"])
+        assert result["ts"].tolist() == [pd.Timestamp(e) for e in expected]
+        assert "Could not parse" not in caplog.text
+
     def test_datetime_parsing_mixed_precision_with_none_first(self, caplog):
         """A missing first value must not affect parsing of the remaining mixed-precision values."""
         csv = '"ts"\r\n\r\n"2026-01-06T08:30:00Z"\r\n"2026-01-06T08:30:11.562Z"'
