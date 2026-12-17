@@ -141,14 +141,61 @@ class TestCadenzaCsvParser:
         assert result.iloc[0, 0] == pd.Timestamp("2023-01-03T15:29:13Z")
         assert result.iloc[0, 1] == "42"
 
-    def test_datetime_parsing_with_none(self):
-        """Datetime parsing should handle None values."""
+    def test_datetime_parsing_with_none(self, caplog):
+        """Datetime parsing should handle None values without warning about them."""
         csv = '"timestamp"\r\n"2023-01-03T15:29:13Z"\r\n\r\n""'
-        result = from_cadenza_csv(csv, datetime_columns=["timestamp"])
+        with caplog.at_level("WARNING", logger="cadenzaanalytics"):
+            result = from_cadenza_csv(csv, datetime_columns=["timestamp"])
+        assert "Could not parse" not in caplog.text
         assert pd.api.types.is_datetime64_any_dtype(result["timestamp"])
         assert result.iloc[0, 0] == pd.Timestamp("2023-01-03T15:29:13Z")
         assert pd.isna(result.iloc[1, 0])  # None string becomes None
         assert pd.isna(result.iloc[2, 0])  # Empty string becomes None
+
+    @pytest.mark.parametrize("values, expected", [
+        pytest.param(
+            ["2026-01-06T08:30:00+01:00", "2026-01-06T08:30:11.562+01:00"],
+            ["2026-01-06T07:30:00Z", "2026-01-06T07:30:11.562Z"],
+            id="without-fraction-first"),
+        pytest.param(
+            ["2026-01-06T08:30:11.562+01:00", "2026-01-06T08:30:00+01:00"],
+            ["2026-01-06T07:30:11.562Z", "2026-01-06T07:30:00Z"],
+            id="with-fraction-first"),
+        pytest.param(
+            ["2026-01-06T08:30:00Z", "2026-01-06T08:30:11.5Z"],
+            ["2026-01-06T08:30:00Z", "2026-01-06T08:30:11.5Z"],
+            id="zulu"),
+        pytest.param(
+            ["2026-01-06T08:30:00+01:00", "2026-07-06T08:30:00.123456789+02:00"],
+            ["2026-01-06T07:30:00Z", "2026-07-06T06:30:00.123456789Z"],
+            id="mixed-offsets-and-nanoseconds"),
+    ])
+    def test_datetime_parsing_mixed_precision(self, values, expected, caplog):
+        """Values with and without fractional seconds in one column must all be parsed (regression since 10.5.0)."""
+        csv = '"ts"\r\n' + "\r\n".join(f'"{v}"' for v in values)
+        result = from_cadenza_csv(csv, datetime_columns=["ts"])
+        assert result["ts"].tolist() == [pd.Timestamp(e) for e in expected]
+        assert "Could not parse" not in caplog.text
+
+    def test_datetime_parsing_mixed_precision_with_none_first(self, caplog):
+        """A missing first value must not affect parsing of the remaining mixed-precision values."""
+        csv = '"ts"\r\n\r\n"2026-01-06T08:30:00Z"\r\n"2026-01-06T08:30:11.562Z"'
+        result = from_cadenza_csv(csv, datetime_columns=["ts"])
+        assert pd.isna(result.iloc[0, 0])
+        assert result.iloc[1, 0] == pd.Timestamp("2026-01-06T08:30:00Z")
+        assert result.iloc[2, 0] == pd.Timestamp("2026-01-06T08:30:11.562Z")
+        assert "Could not parse" not in caplog.text
+
+    def test_datetime_parsing_warns_about_unparseable_values(self, caplog):
+        """Values that are present but not ISO 8601 become NaT and are reported in a warning."""
+        csv = '"ts"\r\n"2026-01-06T08:30:00Z"\r\n"not a date"\r\n"also not"'
+        with caplog.at_level("WARNING", logger="cadenzaanalytics"):
+            result = from_cadenza_csv(csv, datetime_columns=["ts"])
+        assert result.iloc[0, 0] == pd.Timestamp("2026-01-06T08:30:00Z")
+        assert pd.isna(result.iloc[1, 0])
+        assert pd.isna(result.iloc[2, 0])
+        assert 'Could not parse 2 value(s) of column "ts"' in caplog.text
+        assert '"not a date"' in caplog.text
 
     def test_all_none_row(self):
         """Row with all unquoted values should be all None."""

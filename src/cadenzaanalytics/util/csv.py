@@ -1,4 +1,5 @@
 import csv
+import logging
 import sys
 from io import StringIO
 from typing import Dict, List, Optional
@@ -6,6 +7,8 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 from shapely import from_wkt, to_wkt
+
+logger = logging.getLogger('cadenzaanalytics')
 
 
 def from_cadenza_csv(
@@ -71,8 +74,7 @@ def from_cadenza_csv(
     if datetime_columns:
         for col in datetime_columns:
             if col in df.columns:
-                # Parse without format specification to handle various ISO8601 timezone formats
-                df[col] = pd.to_datetime(df[col], errors='coerce', utc=True)
+                df[col] = _parse_iso8601_datetimes(df[col], col)
 
     # Parse WKT geometries into shapely geometry objects
     if geometry_columns:
@@ -83,6 +85,24 @@ def from_cadenza_csv(
                 df[col] = from_wkt(values, on_invalid='warn')
 
     return df
+
+
+def _parse_iso8601_datetimes(values: pd.Series, column_name: str) -> pd.Series:
+    """Parse ISO 8601 strings into UTC timestamps and log values that cannot be parsed.
+
+    The format must be given explicitly: without it, pandas infers the format from the first value and turns all
+    values in another format into NaT. Cadenza omits fractional seconds when they are zero, so a column typically
+    mixes values such as ``2026-01-06T08:30:00+01:00`` and ``2026-01-06T08:30:11.562+01:00``.
+    """
+    parsed = pd.to_datetime(values, errors='coerce', utc=True, format='ISO8601')
+    # Quoted empty strings are treated as missing values like unquoted ones, so they are not reported
+    present = values.notna() & (values.astype(str).str.strip() != '')
+    unparseable = present & parsed.isna()
+    if unparseable.any():
+        logger.warning('Could not parse %d value(s) of column "%s" as ISO 8601 datetime, they are treated as '
+                       'missing values. First unparseable value: "%s"',
+                       unparseable.sum(), column_name, values[unparseable].iloc[0])
+    return parsed
 
 
 def _parse_csv_with_default_reader(csv_data: str) -> List[str]:
