@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
+
+## 10.5.3 - 2026-12-17
 ### Security
 - Upgraded `werkzeug` to fix CVE-2026-102598, and upgraded `flask-cors`, `pytest`, and `tzlocal`
 
