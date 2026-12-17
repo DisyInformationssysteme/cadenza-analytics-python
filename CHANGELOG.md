@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
+### Fixed
+- `zonedDateTime` values are parsed as ISO 8601 again, so that a column mixing values with and without fractional seconds (e.g. `2026-01-06T08:30:00+01:00` and `2026-01-06T08:30:11.562+01:00`) is parsed completely. Since 10.5.0, all values not matching the format of the first value silently became `NaT`. Values that are present but cannot be parsed are now logged as a warning.
 
 ## 11.1.1 - 2026-12-17
 ### Security
