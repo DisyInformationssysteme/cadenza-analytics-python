@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 - Accept explicit null values for optional enum metadata while rejecting null values for required metadata fields.
 - Do not fail on missing geometry values.
+- `zonedDateTime` values are parsed as ISO 8601 again, so that a column mixing values with and without fractional seconds (e.g. `2026-01-06T08:30:00+01:00` and `2026-01-06T08:30:11.562+01:00`) is parsed completely. Since 10.5.0, all values not matching the format of the first value silently became `NaT`. Values that are present but cannot be parsed are now logged as a warning.
 
 ### Security
 - Upgraded `werkzeug` to fix CVE-2026-102598, and upgraded `flask-cors`, `pytest`, and `tzlocal`
